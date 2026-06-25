@@ -71,12 +71,70 @@ def test_should_trigger_run_engine_and_project() -> None:
     )
 
 
-def test_should_trigger_run_reply_to_bot() -> None:
+def test_should_trigger_run_addressed_command_for_matching_bot() -> None:
+    runtime = _runtime()
+    assert should_trigger_run(
+        _msg("/codex@TargetBot hello"),
+        bot_username="targetbot",
+        runtime=runtime,
+        command_ids=set(),
+        reserved_chat_commands=set(RESERVED_CHAT_COMMANDS),
+    )
+
+
+def test_should_trigger_run_ignores_addressed_command_for_different_bot() -> None:
+    runtime = _runtime()
+    assert not should_trigger_run(
+        _msg("/codex@OtherBot hello"),
+        bot_username="targetbot",
+        runtime=runtime,
+        command_ids=set(),
+        reserved_chat_commands=set(RESERVED_CHAT_COMMANDS),
+    )
+
+
+def test_should_trigger_run_reply_to_bot_without_configured_username() -> None:
     runtime = _runtime()
     msg = _msg("hello", reply_to_is_bot=True)
     assert should_trigger_run(
         msg,
         bot_username=None,
+        runtime=runtime,
+        command_ids=set(),
+        reserved_chat_commands=set(RESERVED_CHAT_COMMANDS),
+    )
+
+
+def test_should_trigger_run_reply_to_matching_bot_username() -> None:
+    runtime = _runtime()
+    msg = _msg("hello", reply_to_is_bot=True, reply_to_username="TargetBot")
+    assert should_trigger_run(
+        msg,
+        bot_username="targetbot",
+        runtime=runtime,
+        command_ids=set(),
+        reserved_chat_commands=set(RESERVED_CHAT_COMMANDS),
+    )
+
+
+def test_should_trigger_run_ignores_reply_to_different_bot_username() -> None:
+    runtime = _runtime()
+    msg = _msg("hello", reply_to_is_bot=True, reply_to_username="OtherBot")
+    assert not should_trigger_run(
+        msg,
+        bot_username="targetbot",
+        runtime=runtime,
+        command_ids=set(),
+        reserved_chat_commands=set(RESERVED_CHAT_COMMANDS),
+    )
+
+
+def test_should_trigger_run_ignores_reply_without_reply_username_when_username_configured() -> None:
+    runtime = _runtime()
+    msg = _msg("hello", reply_to_is_bot=True, reply_to_username=None)
+    assert not should_trigger_run(
+        msg,
+        bot_username="targetbot",
         runtime=runtime,
         command_ids=set(),
         reserved_chat_commands=set(RESERVED_CHAT_COMMANDS),
